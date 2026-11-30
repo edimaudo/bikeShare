@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "host-debug",
+      "displayName": "Host development build (debug)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "host-release",
+      "displayName": "Host development build (release)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "qnx8-x86_64",
+      "displayName": "QNX SDP 8.0 x86_64 cross-build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/qnx8-x86_64",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/qnx8-x86_64.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "qnx8-aarch64le",
+      "displayName": "QNX SDP 8.0 AArch64 cross-build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/qnx8-aarch64le",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/qnx8-aarch64le.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "host-debug", "configurePreset": "host-debug" },
+    { "name": "host-release", "configurePreset": "host-release" },
+    { "name": "qnx8-x86_64", "configurePreset": "qnx8-x86_64" },
+    { "name": "qnx8-aarch64le", "configurePreset": "qnx8-aarch64le" }
+  ]
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283f">
+  <meta name="description" content="Bike Station — predictive bike-share operations and QNX edge simulation.">
+  <title>Bike Station | Mobility Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <div class="brand-name">BIKE STATION</div>
+          <div class="brand-subtitle">Mobility operations system</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="data-status" id="data-status"><span class="status-dot"></span><span id="source-label">CONNECTING</span></div>
+        <div class="updated-label">Updated <strong id="updated-at">—</strong></div>
+        <button class="icon-button" id="refresh-button" title="Refresh data" aria-label="Refresh data">↻</button>
+      </div>
+    </header>
+
+    <nav class="workspace-nav" aria-label="Main workspaces">
+      <button class="nav-tab active" data-view="overview"><span class="nav-index">01</span><span>Network Overview</span></button>
+      <button class="nav-tab" data-view="operations"><span class="nav-index">02</span><span>Operations</span><span class="nav-count" id="nav-risk-count">—</span></button>
+      <button class="nav-tab" data-view="simulator"><span class="nav-index">03</span><span>Dock Simulator</span></button>
+      <div class="nav-spacer"></div>
+      <div class="environment-label"><span class="environment-dot"></span>QNX EDGE PROJECT</div>
+    </nav>
+
+    <main class="main-content">
+      <!-- NETWORK OVERVIEW -->
+      <section class="workspace-view active" id="view-overview">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">TORONTO · BIKE SHARE NETWORK</div>
+            <h1>Network Overview</h1>
+            <p>Current station availability and network service conditions.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="mode-chip" id="mode-chip">DEMO DATA</span>
+            <button class="button button-secondary" id="overview-export">Export station data</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="network-kpis">
+          <article class="kpi-card"><div class="kpi-label">Operational stations</div><div class="kpi-value" id="kpi-stations">—</div><div class="kpi-foot" id="kpi-stations-foot">Installed stations</div></article>
+          <article class="kpi-card"><div class="kpi-label">Available bikes</div><div class="kpi-value" id="kpi-bikes">—</div><div class="kpi-foot" id="kpi-bikes-foot">Rentable inventory</div></article>
+          <article class="kpi-card"><div class="kpi-label">Return docks</div><div class="kpi-value" id="kpi-docks">—</div><div class="kpi-foot">Available for returns</div></article>
+          <article class="kpi-card kpi-card-alert"><div class="kpi-label">Stations requiring attention</div><div class="kpi-value" id="kpi-risk">—</div><div class="kpi-foot" id="kpi-risk-foot">Critical + watch conditions</div></article>
+          <article class="kpi-card"><div class="kpi-label">Network utilization</div><div class="kpi-value" id="kpi-utilization">—</div><div class="kpi-foot">Available bikes / published capacity</div></article>
+          <article class="kpi-card"><div class="kpi-label">Stale / incomplete stations</div><div class="kpi-value" id="kpi-stale">—</div><div class="kpi-foot" id="kpi-stale-foot">Data quality requires review</div></article>
+        </div>
+
+        <div class="overview-grid">
+          <section class="panel map-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">GEOGRAPHIC DISTRIBUTION</div><h2>Station availability</h2></div>
+              <div class="map-legend"><span><i class="legend-dot normal"></i>Normal</span><span><i class="legend-dot watch"></i>Watch</span><span><i class="legend-dot critical"></i>Critical</span><span><i class="legend-dot unknown"></i>Insufficient data</span></div>
+            </div>
+            <div id="station-map" class="station-map" aria-label="Map of bike-share stations"></div>
+            <div class="map-foot"><span id="map-station-count">— stations plotted</span><span>Select a numbered marker to inspect that station</span></div>
+          </section>
+          <section class="panel attention-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">LIVE PRIORITY QUEUE</div><h2>Needs attention</h2></div>
+              <button class="text-button" data-goto="operations">View all <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="attention-list" class="attention-list"><div class="empty-state">Waiting for station data…</div></div>
+          </section>
+        </div>
+
+        <section class="panel trend-panel">
+          <div class="panel-heading trend-heading">
+            <div><div class="section-kicker">NETWORK TREND</div><h2>Availability profile</h2><p>Observed snapshots or clearly labelled demonstration profiles.</p></div>
+            <div class="range-control" role="group" aria-label="Trend time range"><button class="range-button active" data-range="15m">15m</button><button class="range-button" data-range="1h">1h</button><button class="range-button" data-range="6h">6h</button><button class="range-button" data-range="24h">24h</button></div>
+          </div>
+          <div class="trend-chart-wrap"><svg id="availability-chart" viewBox="0 0 900 210" preserveAspectRatio="none" role="img" aria-label="Station availability trend"></svg></div>
+          <div class="chart-legend"><span><i class="chart-line bikes"></i>Available bikes</span><span><i class="chart-line docks"></i>Available return docks</span><span id="trend-data-note">Illustrative demo profile</span></div>
+        </section>
+
+        <section class="panel station-table-panel">
+          <div class="panel-heading">
+            <div><div class="section-kicker">STATION INVENTORY</div><h2>Stations</h2></div>
+            <div class="table-tools"><input type="search" id="station-search" class="search-input" placeholder="Search stations" aria-label="Search stations"><select id="station-filter" class="select-input" aria-label="Filter stations"><option value="all">All stations</option><option value="critical">Critical</option><option value="watch">Watch</option><option value="normal">Normal</option></select></div>
+          </div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Station</th><th>Region</th><th>Available bikes</th><th>Return docks</th><th>Capacity</th><th>Risk</th><th></th></tr></thead><tbody id="station-table-body"><tr><td colspan="7" class="empty-cell">Waiting for station data…</td></tr></tbody></table></div>
+        </section>
+      </section>
+
+      <!-- OPERATIONS -->
+      <section class="workspace-view" id="view-operations">
+        <div class="page-heading">
+          <div><div class="eyebrow">PREDICTIVE OPERATIONS</div><h1>Operations</h1><p>Identify service risks and review constrained rebalancing recommendations.</p></div>
+          <div class="heading-actions"><span class="model-chip" id="model-label">Observed rate model</span><button class="button button-secondary" id="operations-export">Export recommendations</button></div>
+        </div>
+        <div class="operations-summary" id="operations-summary">
+          <div class="summary-item"><span class="summary-marker critical"></span><div><strong id="ops-critical">—</strong><small>Critical stations</small></div></div>
+          <div class="summary-item"><span class="summary-marker watch"></span><div><strong id="ops-watch">—</strong><small>Watch stations</small></div></div>
+          <div class="summary-item"><span class="summary-marker neutral"></span><div><strong id="ops-recommendations">—</strong><small>Transfer recommendations</small></div></div>
+          <div class="summary-item"><span class="summary-marker neutral"></span><div><strong id="ops-stale">—</strong><small>Insufficient data</small></div></div>
+          <div class="summary-note" id="ops-model-note">Forecast availability depends on snapshot history.</div>
+        </div>
+        <section class="forecast-model-status" id="forecast-model-status" role="status" aria-live="polite">
+          <div class="forecast-model-state"><span class="forecast-model-indicator"></span><div><strong id="forecast-model-title">Historical demand model not trained</strong><p id="forecast-model-description">Bike Station is using observed 15-minute and 30-minute inventory rates. Import Toronto ridership CSV/ZIP files and train the optional model to enable 60-minute station forecasts.</p></div></div>
+          <div class="forecast-model-meta" id="forecast-model-meta">No trained model loaded</div>
+        </section>
+        <div class="operations-grid">
+          <section class="panel risk-panel">
+            <div class="panel-heading"><div><div class="section-kicker">RISK RANKING</div><h2>Stations by urgency</h2></div><select id="risk-type-filter" class="select-input" aria-label="Filter stations by risk type"><option value="all">All risk types</option><option value="depletion">Depletion</option><option value="saturation">Saturation</option></select></div>
+            <div id="risk-list" class="risk-list"><div class="empty-state">Calculating station risks…</div></div>
+          </section>
+          <section class="panel station-insight-panel">
+            <div class="panel-heading"><div><div class="section-kicker">STATION INSIGHT</div><h2 id="insight-title">Select a station</h2></div><span id="insight-risk" class="risk-pill neutral">No selection</span></div>
+            <div id="station-insight" class="insight-content"><div class="empty-state">Select a station from the risk ranking to inspect its forecast, contributing factors and data confidence.</div></div>
+          </section>
+        </div>
+        <section class="panel recommendations-panel">
+          <div class="panel-heading"><div><div class="section-kicker">CONSTRAINED OPTIMIZATION</div><h2>Rebalancing recommendations</h2><p>Advisory bike replenishment and return-capacity overflow pairings constrained by station reserves and vehicle capacity.</p></div><span class="advisory-tag">ADVISORY ONLY</span></div>
+          <div id="recommendation-list" class="recommendation-list"><div class="empty-state">No recommendations available yet.</div></div>
+          <details class="decision-history" id="decision-history">
+            <summary>Operator decision history <span id="decision-history-count">0 records</span></summary>
+            <div id="decision-history-list" class="decision-history-list"><div class="empty-state">No operator decisions recorded.</div></div>
+          </details>
+        </section>
+      </section>
+
+      <!-- DOCK SIMULATOR -->
+      <section class="workspace-view" id="view-simulator">
+        <div class="page-heading">
+          <div><div class="eyebrow">QNX EDGE ENGINEERING</div><h1>Dock Simulator</h1><p>Simulated docking-port state machine, charging constraints and fault isolation.</p></div>
+          <div class="heading-actions"><span class="simulation-chip"><span class="simulation-dot"></span>SIMULATION ONLY</span></div>
+        </div>
+        <div class="simulator-banner"><div class="banner-icon">SIM</div><div><strong>Virtual infrastructure environment</strong><p>No physical locks, chargers, sensors or electrical equipment are connected. All port states and power values are generated by the software simulator.</p></div></div>
+        <div class="sim-kpi-grid">
+          <article class="kpi-card"><div class="kpi-label">Virtual dock ports</div><div class="kpi-value" id="sim-ports">—</div><div class="kpi-foot">Selected station capacity + additions</div></article>
+          <article class="kpi-card"><div class="kpi-label">Fault-isolated ports</div><div class="kpi-value" id="sim-faults">—</div><div class="kpi-foot" id="sim-faults-foot">Bike and return capacity faults</div></article>
+          <article class="kpi-card"><div class="kpi-label">Unfulfilled bike requests</div><div class="kpi-value" id="sim-unfulfilled">—</div><div class="kpi-foot">Requests with no rentable virtual bike</div></article>
+          <article class="kpi-card"><div class="kpi-label">Blocked dock returns</div><div class="kpi-value" id="sim-blocked-returns">—</div><div class="kpi-foot">Arrivals with no ready virtual dock</div></article>
+          <article class="kpi-card"><div class="kpi-label">E-bike charge readiness</div><div class="kpi-value" id="sim-readiness">—</div><div class="kpi-foot" id="sim-readiness-foot">Share of e-bikes at or above 80% SOC</div></article>
+          <article class="kpi-card"><div class="kpi-label">Power-throttling events</div><div class="kpi-value" id="sim-throttle-events">—</div><div class="kpi-foot" id="sim-throttle-foot">Cumulative transitions into throttled charging</div></article>
+          <article class="kpi-card"><div class="kpi-label">Charging load</div><div class="kpi-value" id="sim-power">—</div><div class="kpi-foot" id="sim-power-foot">Simulated power draw</div></article>
+          <article class="kpi-card"><div class="kpi-label">Effective uptime</div><div class="kpi-value" id="sim-uptime">—</div><div class="kpi-foot">Non-isolated virtual port ticks</div></article>
+        </div>
+        <section class="panel service-request-panel">
+          <div><div class="section-kicker">SIMULATED RIDER ACTIVITY</div><h2>Service request events</h2><p>Generate a virtual rental or return request to measure unfulfilled rentals and blocked returns.</p></div>
+          <div class="service-request-actions"><button class="button button-secondary" id="simulate-rental-request" aria-label="Simulate a virtual bike rental request">Simulate rental request</button><button class="button button-secondary" id="simulate-dock-return-request" aria-label="Simulate a virtual dock return request">Simulate return request</button></div>
+        </section>
+        <div class="simulator-grid">
+          <section class="panel simulator-controls">
+            <div class="panel-heading"><div><div class="section-kicker">SCENARIO CONFIGURATION</div><h2>Capacity controls</h2></div><span class="config-label">USER INPUT</span></div>
+            <label class="field-label" for="target-station">Target station</label><select id="target-station" class="select-input full-width"></select><div class="field-help" id="station-capacity-note">Base dock count follows the selected station when its capacity is published.</div>
+            <div class="control-field"><div class="control-heading"><label for="additional-docks">Additional docks</label><strong id="additional-docks-value">0</strong></div><input type="range" id="additional-docks" min="0" max="20" step="1" value="0"><div class="range-ends"><span>+0</span><span>+20</span></div></div>
+            <div class="control-field"><div class="control-heading"><label for="charger-ratio">Electrified dock ratio</label><strong id="charger-ratio-value">35%</strong></div><input type="range" id="charger-ratio" min="0" max="100" step="5" value="35"><div class="range-ends"><span>0%</span><span>100%</span></div></div>
+            <div class="control-field"><div class="control-heading"><label for="demand-multiplier">Demand multiplier</label><strong id="demand-multiplier-value">1.0×</strong></div><input type="range" id="demand-multiplier" min="1" max="3" step="0.1" value="3"><div class="range-ends"><span>1.0×</span><span>3.0×</span></div></div>
+            <div class="control-field"><div class="control-heading"><label for="power-cap">Station power cap</label><strong id="power-cap-value">2.0 kW</strong></div><input type="range" id="power-cap" min="0.5" max="10" step="0.5" value="2"><div class="range-ends"><span>0.5 kW</span><span>10 kW</span></div></div>
+            <div class="control-field"><div class="control-heading"><label for="fault-rate">Dock fault-injection rate</label><strong id="fault-rate-value">0%</strong></div><input type="range" id="fault-rate" min="0" max="30" step="1" value="20"><div class="range-ends"><span>0%</span><span>30%</span></div></div>
+            <div class="control-field"><div class="control-heading"><label for="ambient-temp">Simulated ambient temperature</label><strong id="ambient-temp-value">28°C</strong></div><input type="range" id="ambient-temp" min="15" max="60" step="1" value="28"><div class="range-ends"><span>15°C</span><span>60°C</span></div></div>
+            <div class="control-actions"><button class="button button-secondary full-width" id="apply-config" aria-label="Apply dock simulator configuration">Apply configuration</button><button class="button button-primary full-width" id="run-integrated-scenario" aria-label="Run integrated predictive fault scenario">Run integrated scenario</button><p class="field-help">Prepared demonstration preset: 3.0× demand and 20% synthetic dock faults. Adjust either value before running.</p><button class="button button-quiet full-width" id="reset-simulator" aria-label="Reset dock simulator">Reset simulator</button></div>
+            <div class="control-note">Assumptions: each virtual charging port requests 0.25 kW before throttling. These are configurable simulation assumptions, not measured BIXI equipment specifications.</div>
+          </section>
+
+          <div class="simulator-right-column">
+            <section class="panel ports-panel">
+              <div class="panel-heading"><div><div class="section-kicker">VIRTUAL DOCK GRID</div><h2>Port state</h2></div><div class="port-legend"><span><i class="port-key empty"></i>Empty</span><span><i class="port-key occupied"></i>Occupied</span><span><i class="port-key charging"></i>Charging</span><span><i class="port-key fault"></i>Fault</span></div></div>
+              <div id="port-grid" class="port-grid"><div class="empty-state">Waiting for simulator…</div></div>
+              <div class="port-actions"><div class="selected-port" id="selected-port-label">Select a port to inspect it</div><div class="port-action-buttons"><button class="button button-secondary" id="simulate-arrival" disabled>Simulate bike return</button><button class="button button-primary" id="request-release" disabled>Request release</button><button class="button button-danger-outline" id="inject-fault" disabled>Inject fault</button><button class="button button-secondary" id="clear-fault" disabled>Clear fault</button></div></div>
+            </section>
+            <section class="panel controller-panel">
+              <div class="panel-heading"><div><div class="section-kicker">QNX CONTROLLER TELEMETRY</div><h2>Execution diagnostics</h2></div><span class="controller-status"><i></i>PROCESS ACTIVE</span></div>
+              <div class="controller-metrics">
+                <div><small>Controller cycles</small><strong id="ctrl-ticks">—</strong></div>
+                <div><small>Last execution</small><strong id="ctrl-exec">—</strong></div>
+                <div><small>Max observed jitter</small><strong id="ctrl-jitter">—</strong></div>
+                <div><small>Deadline misses</small><strong id="ctrl-misses">—</strong></div>
+              </div>
+              <div class="controller-note" id="controller-note">Performance values are measured in the current host or QNX execution environment. The UI does not infer hardware timing guarantees.</div>
+            </section>
+            <section class="panel event-panel">
+              <div class="panel-heading"><div><div class="section-kicker">SIMULATION HISTORY</div><h2>Controller events</h2></div><span class="event-count" id="event-count">0 events</span></div>
+              <div id="sim-events" class="event-list"><div class="empty-state">No simulator events.</div></div>
+            </section>
+          </div>
+        </div>
+        <section class="panel integrated-panel">
+          <div class="panel-heading"><div><div class="section-kicker">SIGNATURE DEMONSTRATION</div><h2>Predictive fault impact</h2><p>Compares the observed station state with the virtual controller overlay.</p></div><span id="integrated-status" class="risk-pill neutral">Scenario inactive</span></div>
+          <div id="integrated-content" class="integrated-content"><div class="empty-state">Run the integrated scenario to connect a station forecast, a rebalancing recommendation and an isolated virtual dock fault.</div></div>
+        </section>
+        <section class="panel scenario-library-panel">
+          <div class="panel-heading"><div><div class="section-kicker">SCENARIO NOTEBOOK</div><h2>Saved planning scenarios</h2><p>Save, reconfigure, re-run and export virtual station scenarios. Loading reapplies the saved configuration; it does not restore an exact controller memory snapshot.</p></div><span class="simulation-chip"><span class="simulation-dot"></span>SIMULATION RECORDS</span></div>
+          <div class="scenario-save-row">
+            <div class="scenario-name-field"><label for="scenario-name">Scenario name</label><input id="scenario-name" class="search-input" type="text" maxlength="60" placeholder="e.g. Harbourfront weekend saturation"></div>
+            <div class="scenario-save-actions">
+              <button class="button button-primary" id="save-current-scenario">Save current scenario</button>
+              <button class="button button-secondary" id="export-current-scenario-json">Export JSON</button>
+              <button class="button button-secondary" id="export-current-scenario-csv">Export CSV</button>
+            </div>
+          </div>
+          <div id="saved-scenario-list" class="saved-scenario-list"><div class="empty-state">No saved scenarios yet.</div></div>
+        </section>
+      </section>
+    </main>
+    <footer class="app-footer"><span>BIKE STATION · QNX SDP 8.0 PROJECT</span><span id="footer-source">Data provenance is displayed for each workspace.</span><span>Software simulation · No physical hardware connected</span></footer>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

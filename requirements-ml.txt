@@ -1,0 +1,3 @@
+# Optional offline training dependencies. The QNX runtime does not need Python/scikit-learn.
+numpy>=1.26,<3
+scikit-learn>=1.4,<2

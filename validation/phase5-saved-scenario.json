@@ -1,0 +1,19 @@
+{
+  "scenario_id": "scenario-ux-1795974599664",
+  "name": "UX Validation Integrated Scenario",
+  "created_at": "2026-11-29T17:49:59.664Z",
+  "source": "simulation_synthetic",
+  "scenario_active": true,
+  "target_station_id": "DEMO-009",
+  "target_station_name": "Demonstration Station",
+  "restore_mode": "reconfigure_and_rerun",
+  "base_dock_count": 20,
+  "additional_docks": 0,
+  "charger_ratio": 0.35,
+  "power_cap_kw": 2,
+  "demand_multiplier": 1,
+  "fault_rate_percent": 0,
+  "ambient_temp_c": 28,
+  "dock_count": 20,
+  "faulted_ports": 4
+}
